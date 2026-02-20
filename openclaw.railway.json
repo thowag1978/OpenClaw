@@ -35,9 +35,6 @@
     }
   },
   "tools": {
-    "links": {
-      "models": [{ "provider": "openrouter", "model": "stepfun/step-3.5-flash" }]
-    },
     "media": {
       "image": {
         "models": [{ "provider": "openrouter", "model": "z-ai/glm-4.6v" }]
