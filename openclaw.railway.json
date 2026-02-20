@@ -7,5 +7,41 @@
   },
   "logging": {
     "redactSensitive": "tools"
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "openrouter/deepseek/deepseek-v3.2",
+        "fallbacks": [
+          "openrouter/qwen/qwen3.5-397b-a17b",
+          "openrouter/moonshotai/kimi-k2.5"
+        ]
+      },
+      "imageModel": {
+        "primary": "openrouter/z-ai/glm-4.6v"
+      },
+      "heartbeat": {
+        "model": "openrouter/nvidia/nemotron-3-nano-30b-a3b"
+      },
+      "subagents": {
+        "model": "openrouter/qwen/qwen3-coder-next"
+      },
+      "thinkingDefault": "low"
+    }
+  },
+  "messages": {
+    "tts": {
+      "summaryModel": "openrouter/z-ai/glm-4.7-flash"
+    }
+  },
+  "tools": {
+    "links": {
+      "models": [{ "provider": "openrouter", "model": "stepfun/step-3.5-flash" }]
+    },
+    "media": {
+      "image": {
+        "models": [{ "provider": "openrouter", "model": "z-ai/glm-4.6v" }]
+      }
+    }
   }
 }
