@@ -42,9 +42,6 @@ RUN chmod -R 555 /app/skills 2>/dev/null || true
 
 # Set ownership for non-root user
 RUN chown -R node:node /app /data
-RUN chmod 700 /data/.openclaw
-
-USER node
 
 # Railway requires binding to 0.0.0.0. Auth token is enforced by gateway
 # code when binding to lan (src/cli/gateway-cli/run.ts).
