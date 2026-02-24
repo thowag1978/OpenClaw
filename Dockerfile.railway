@@ -40,10 +40,13 @@ COPY openclaw.railway.json /data/.openclaw/openclaw.json
 # Make skills read-only (OpenClaw cannot modify them at runtime)
 RUN chmod -R 555 /app/skills 2>/dev/null || true
 
+# Entrypoint script handles config seeding + workspace sync
+RUN chmod +x /app/scripts/railway-entrypoint.sh
+
 # Set ownership for non-root user
 RUN chown -R node:node /app /data
 
 # Railway requires binding to 0.0.0.0. Auth token is enforced by gateway
 # code when binding to lan (src/cli/gateway-cli/run.ts).
 # --allow-unconfigured permits startup without interactive setup.
-CMD ["sh", "-c", "set -e; mkdir -p /data/.openclaw /data/workspace && cp /app/openclaw.railway.json /data/.openclaw/openclaw.json && exec node dist/index.js gateway --allow-unconfigured --bind lan --port 8080"]
+CMD ["/app/scripts/railway-entrypoint.sh"]

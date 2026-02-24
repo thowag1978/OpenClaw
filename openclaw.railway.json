@@ -34,6 +34,12 @@
       "summaryModel": "openrouter/z-ai/glm-4.7-flash"
     }
   },
+  "channels": {
+    "telegram": {
+      "dmPolicy": "allowlist",
+      "allowFrom": [8269747331]
+    }
+  },
   "tools": {
     "media": {
       "image": {

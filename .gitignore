@@ -18,6 +18,10 @@ ui/src/ui/__screenshots__/
 ui/playwright-report/
 ui/test-results/
 
+# Railway workspace sync
+workspace-backups/
+workspace/.seed
+
 # Android build artifacts
 apps/android/.gradle/
 apps/android/app/build/
