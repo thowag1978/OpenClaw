@@ -27,7 +27,7 @@ import {
   readEnvInt,
 } from "./bash-tools.shared.js";
 import { buildCursorPositionResponse, stripDsrRequests } from "./pty-dsr.js";
-import { getShellConfig, sanitizeBinaryOutput } from "./shell-utils.js";
+import { getShellConfig, sanitizeBinaryOutput, wrapCommandForShell } from "./shell-utils.js";
 
 // Centralized sanitization helper.
 // Throws an error if dangerous variables or PATH modifications are detected on the host.
@@ -377,11 +377,12 @@ export async function runExecProcess(opts: {
       };
     }
     const { shell, args: shellArgs } = getShellConfig();
-    const childArgv = [shell, ...shellArgs, execCommand];
+    const wrappedCommand = wrapCommandForShell(shell, execCommand);
+    const childArgv = [shell, ...shellArgs, wrappedCommand];
     if (opts.usePty) {
       return {
         mode: "pty" as const,
-        ptyCommand: execCommand,
+        ptyCommand: wrappedCommand,
         childFallbackArgv: childArgv,
         env: opts.env,
         stdinMode: "pipe-open" as const,
