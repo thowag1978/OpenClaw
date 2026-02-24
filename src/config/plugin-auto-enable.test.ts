@@ -66,6 +66,24 @@ describe("applyPluginAutoEnable", () => {
     expect(validated.ok).toBe(true);
   });
 
+  it("resolves external plugin id from installed plugins for non-built-in channels", () => {
+    const result = applyPluginAutoEnable({
+      config: {
+        channels: { ringcentral: { credentials: { clientId: "x" } } },
+        plugins: {
+          entries: { "openclaw-ringcentral": { enabled: true } },
+          installs: { "openclaw-ringcentral": { source: "archive" } },
+          allow: ["openclaw-ringcentral"],
+        },
+      },
+      env: {},
+    });
+
+    // Should use 'openclaw-ringcentral' (from installs), not bare 'ringcentral'
+    expect(result.config.plugins?.entries?.["ringcentral"]).toBeUndefined();
+    expect(result.config.plugins?.entries?.["openclaw-ringcentral"]?.enabled).toBe(true);
+  });
+
   it("respects explicit disable", () => {
     const result = applyPluginAutoEnable({
       config: {
