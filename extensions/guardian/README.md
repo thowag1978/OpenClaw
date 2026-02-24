@@ -6,7 +6,7 @@
 
 OpenClaw is powerful — it gives AI agents direct access to shell commands, file operations, email, browser automation, and more. That power is exactly what makes it useful, but it's also what makes people nervous.
 
-The community has been vocal: *"security nightmare"*, *"what if the AI deletes my files?"*, *"I don't trust it with my credentials"*. OpenClaw's existing safety (sandbox + allowlist + manual confirmation) only covers `exec`, and it's all-or-nothing — either you trust the agent completely, or you block everything.
+The community has been vocal: _"security nightmare"_, _"what if the AI deletes my files?"_, _"I don't trust it with my credentials"_. OpenClaw's existing safety (sandbox + allowlist + manual confirmation) only covers `exec`, and it's all-or-nothing — either you trust the agent completely, or you block everything.
 
 **openclaw-guardian** fills that gap. It sits between the AI's decision and the actual execution, automatically assessing risk and routing dangerous operations through independent Guardian Agents for voting-based approval. Think of it as a board of directors that reviews high-stakes decisions before they happen — except it takes 2 seconds, not 2 weeks.
 
@@ -39,22 +39,22 @@ AI Agent wants to run a tool (e.g., exec "rm -rf /tmp/data")
 
 ### The Three Lanes
 
-| Lane | Risk Score | Guardians | Latency | When |
-|------|-----------|-----------|---------|------|
-| Fast | 0-30 | 0 | ~0ms | Reading files, fetching URLs, normal operations |
-| Light | 31-70 | 1 (comprehensive) | ~1-2s | Writing config files, sending messages |
-| Full | 71-100 | 3 (specialized) | ~2-4s | `rm -rf`, `sudo`, accessing `.ssh`, `.env` |
+| Lane  | Risk Score | Guardians         | Latency | When                                            |
+| ----- | ---------- | ----------------- | ------- | ----------------------------------------------- |
+| Fast  | 0-30       | 0                 | ~0ms    | Reading files, fetching URLs, normal operations |
+| Light | 31-70      | 1 (comprehensive) | ~1-2s   | Writing config files, sending messages          |
+| Full  | 71-100     | 3 (specialized)   | ~2-4s   | `rm -rf`, `sudo`, accessing `.ssh`, `.env`      |
 
 ### Guardian Perspectives
 
 Each Guardian in Full Vote mode reviews from a **different angle** — this isn't redundant voting, it's multi-perspective analysis:
 
-| Guardian | What It Checks |
-|----------|---------------|
-| **Safety** | Will this break something? Is it destructive? Can the system recover? |
-| **Privacy** | Does this touch credentials, API keys, personal data, or secrets? |
-| **Permission** | Is this within the scope of what the user authorized? |
-| **Reversibility** | Can this be undone? What's the blast radius if it goes wrong? |
+| Guardian          | What It Checks                                                         |
+| ----------------- | ---------------------------------------------------------------------- |
+| **Safety**        | Will this break something? Is it destructive? Can the system recover?  |
+| **Privacy**       | Does this touch credentials, API keys, personal data, or secrets?      |
+| **Permission**    | Is this within the scope of what the user authorized?                  |
+| **Reversibility** | Can this be undone? What's the blast radius if it goes wrong?          |
 | **Comprehensive** | All of the above (used in Light Review when only 1 Guardian is needed) |
 
 ### Why Not Just Use LLMs for Everything?
@@ -161,11 +161,13 @@ Edit `default-policies.json` to match your comfort level:
 ```
 
 **Want stricter security?** Lower the thresholds:
+
 ```json
 { "thresholds": { "low": 15, "high": 50 } }
 ```
 
 **Want less friction?** Raise them:
+
 ```json
 { "thresholds": { "low": 50, "high": 85 } }
 ```
@@ -184,6 +186,7 @@ Edit `default-policies.json` to match your comfort level:
 ```
 
 Want 5 Guardians with 4/5 majority? Change it:
+
 ```json
 { "fullVote": { "guardians": 5, "threshold": 4 } }
 ```
@@ -255,11 +258,11 @@ This is the same hook interface OpenClaw uses internally for loop detection — 
 
 ## Token Cost
 
-| Tier | % of Operations | Extra Cost |
-|------|----------------|------------|
-| Fast Lane | 85-95% | 0 (rule-based only) |
-| Light Review | 5-10% | ~500 tokens per review |
-| Full Vote | 1-3% | ~1500 tokens per review |
+| Tier         | % of Operations | Extra Cost              |
+| ------------ | --------------- | ----------------------- |
+| Fast Lane    | 85-95%          | 0 (rule-based only)     |
+| Light Review | 5-10%           | ~500 tokens per review  |
+| Full Vote    | 1-3%            | ~1500 tokens per review |
 
 **Average overhead: ~15-35% of total token usage.** Most operations cost nothing extra.
 

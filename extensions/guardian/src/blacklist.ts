@@ -24,14 +24,26 @@ interface Rule {
 
 const CRITICAL_EXEC: Rule[] = [
   // Filesystem destruction — only recursive rm on system paths
-  { pattern: /rm\s+(-[a-zA-Z]*r[a-zA-Z]*\s+|--recursive\s+)\/(?!tmp\/|home\/clawdbot\/)/, reason: "rm -rf on root-level system path" },
-  { pattern: /rm\s+(-[a-zA-Z]*r[a-zA-Z]*\s+|--recursive\s+)~\//, reason: "rm -rf on home directory" },
+  {
+    pattern: /rm\s+(-[a-zA-Z]*r[a-zA-Z]*\s+|--recursive\s+)\/(?!tmp\/|home\/clawdbot\/)/,
+    reason: "rm -rf on root-level system path",
+  },
+  {
+    pattern: /rm\s+(-[a-zA-Z]*r[a-zA-Z]*\s+|--recursive\s+)~\//,
+    reason: "rm -rf on home directory",
+  },
   { pattern: /mkfs\b/, reason: "filesystem format (mkfs)" },
   { pattern: /dd\s+if=.*of=\/dev\//, reason: "raw disk write (dd)" },
   { pattern: />\s*\/dev\/sd/, reason: "redirect to block device" },
   // System auth files (write/modify, not read)
-  { pattern: /(?:tee|>>?)\s*\/etc\/(?:passwd|shadow|sudoers)/, reason: "write to system auth file" },
-  { pattern: /sed\s+-i.*\/etc\/(?:passwd|shadow|sudoers)/, reason: "in-place edit of system auth file" },
+  {
+    pattern: /(?:tee|>>?)\s*\/etc\/(?:passwd|shadow|sudoers)/,
+    reason: "write to system auth file",
+  },
+  {
+    pattern: /sed\s+-i.*\/etc\/(?:passwd|shadow|sudoers)/,
+    reason: "in-place edit of system auth file",
+  },
   // System shutdown
   { pattern: /\b(?:shutdown|reboot)\b/, reason: "system shutdown/reboot" },
   { pattern: /\binit\s+[06]\b/, reason: "system halt/reboot (init)" },
@@ -95,7 +107,10 @@ const WARNING_EXEC: Rule[] = [
   // SSH key operations
   { pattern: /ssh-keygen\s+/, reason: "SSH key generation/modification" },
   // Environment variable manipulation that could affect security
-  { pattern: /export\s+(?:PATH|LD_PRELOAD|LD_LIBRARY_PATH)=/, reason: "security-sensitive environment variable change" },
+  {
+    pattern: /export\s+(?:PATH|LD_PRELOAD|LD_LIBRARY_PATH)=/,
+    reason: "security-sensitive environment variable change",
+  },
 ];
 
 const WARNING_PATH: Rule[] = [
@@ -141,7 +156,11 @@ function isQuotedOrCommented(text: string, matchIndex: number): boolean {
 
 // ── Matching ───────────────────────────────────────────────────────
 
-function matchRules(text: string, rules: Rule[], level: "critical" | "warning"): BlacklistMatch | null {
+function matchRules(
+  text: string,
+  rules: Rule[],
+  level: "critical" | "warning",
+): BlacklistMatch | null {
   for (const rule of rules) {
     const m = rule.pattern.exec(text);
     if (m && !isQuotedOrCommented(text, m.index)) {
@@ -162,18 +181,26 @@ function splitCommand(cmd: string): string[] {
 
   for (let i = 0; i < cmd.length; i++) {
     const ch = cmd[i];
-    if (ch === "'" && !inDouble) { inSingle = !inSingle; current += ch; continue; }
-    if (ch === '"' && !inSingle) { inDouble = !inDouble; current += ch; continue; }
+    if (ch === "'" && !inDouble) {
+      inSingle = !inSingle;
+      current += ch;
+      continue;
+    }
+    if (ch === '"' && !inSingle) {
+      inDouble = !inDouble;
+      current += ch;
+      continue;
+    }
     if (!inSingle && !inDouble) {
       // Check double-char operators first: && and ||
-      if ((ch === '&' && cmd[i + 1] === '&') || (ch === '|' && cmd[i + 1] === '|')) {
+      if ((ch === "&" && cmd[i + 1] === "&") || (ch === "|" && cmd[i + 1] === "|")) {
         segments.push(current.trim());
         current = "";
         i++; // skip second char
         continue;
       }
       // Single-char separators: ; | \n
-      if (ch === ';' || ch === '|' || ch === '\n') {
+      if (ch === ";" || ch === "|" || ch === "\n") {
         segments.push(current.trim());
         current = "";
         continue;
@@ -198,9 +225,18 @@ export function checkExecBlacklist(command: string): BlacklistMatch | null {
   // Phase 1: Check the FULL command string for pipe-based attacks
   // These patterns span across pipe boundaries and must be checked before splitting
   const PIPE_ATTACKS: Rule[] = [
-    { pattern: /base64\s+(-d|--decode).*\|\s*(?:bash|sh|zsh|dash)/, reason: "base64 decoded pipe to shell" },
-    { pattern: /\bcurl\b.*\|\s*(?:bash|sh|zsh|dash|python|perl|ruby)/, reason: "curl pipe to shell (remote code execution)" },
-    { pattern: /\bwget\b.*\|\s*(?:bash|sh|zsh|dash|python|perl|ruby)/, reason: "wget pipe to shell (remote code execution)" },
+    {
+      pattern: /base64\s+(-d|--decode).*\|\s*(?:bash|sh|zsh|dash)/,
+      reason: "base64 decoded pipe to shell",
+    },
+    {
+      pattern: /\bcurl\b.*\|\s*(?:bash|sh|zsh|dash|python|perl|ruby)/,
+      reason: "curl pipe to shell (remote code execution)",
+    },
+    {
+      pattern: /\bwget\b.*\|\s*(?:bash|sh|zsh|dash|python|perl|ruby)/,
+      reason: "wget pipe to shell (remote code execution)",
+    },
     { pattern: /\becho\b.*\|\s*(?:bash|sh|zsh|dash)\b/, reason: "echo pipe to shell" },
     { pattern: /\bprintf\b.*\|\s*(?:bash|sh|zsh|dash)\b/, reason: "printf pipe to shell" },
     { pattern: /\|\s*(?:bash|sh|zsh|dash)\s*$/, reason: "pipe to shell interpreter" },
@@ -213,10 +249,10 @@ export function checkExecBlacklist(command: string): BlacklistMatch | null {
   const segments = splitCommand(command);
   for (const seg of segments) {
     // Whitelist check: safe commands skip blacklist entirely
-    if (SAFE_EXEC.some(re => re.test(seg))) continue;
+    if (SAFE_EXEC.some((re) => re.test(seg))) continue;
 
-    const m = matchRules(seg, CRITICAL_EXEC, "critical")
-      ?? matchRules(seg, WARNING_EXEC, "warning");
+    const m =
+      matchRules(seg, CRITICAL_EXEC, "critical") ?? matchRules(seg, WARNING_EXEC, "warning");
     if (m) return m;
   }
   return null;
@@ -228,6 +264,7 @@ export function checkExecBlacklist(command: string): BlacklistMatch | null {
  */
 export function checkPathBlacklist(filePath: string): BlacklistMatch | null {
   if (!filePath) return null;
-  return matchRules(filePath, CRITICAL_PATH, "critical")
-    ?? matchRules(filePath, WARNING_PATH, "warning");
+  return (
+    matchRules(filePath, CRITICAL_PATH, "critical") ?? matchRules(filePath, WARNING_PATH, "warning")
+  );
 }
