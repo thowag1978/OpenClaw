@@ -17,6 +17,11 @@ __pycache__/
 ui/src/ui/__screenshots__/
 ui/playwright-report/
 ui/test-results/
+packages/dashboard-next/.next/
+packages/dashboard-next/out/
+
+# Mise configuration files
+mise.toml
 
 # Railway workspace sync
 workspace-backups/
@@ -94,6 +99,10 @@ USER.md
 /local/
 package-lock.json
 .claude/settings.local.json
+.agents/
+.agents
+.agent/
+skills-lock.json
 
 # Local iOS signing overrides
 apps/ios/LocalSigning.xcconfig
