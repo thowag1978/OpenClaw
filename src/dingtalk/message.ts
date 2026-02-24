@@ -199,8 +199,8 @@ export async function processDingTalkMessage(params: {
 
   const agentId = resolveSessionAgentId({ config: cfg });
   const account = resolveDingTalkAccount({ cfg, accountId });
-  const peer: { kind: "group" | "dm"; id: string } = {
-    kind: isGroup ? "group" : "dm",
+  const peer: { kind: "group" | "direct"; id: string } = {
+    kind: isGroup ? "group" : "direct",
     id: isGroup ? chatId : senderId,
   };
   const sessionKey = buildAgentSessionKey({

@@ -1,6 +1,7 @@
 import type {
   ChannelOnboardingAdapter,
   ChannelOnboardingDmPolicy,
+  DingTalkAccountConfig,
   DmPolicy,
   OpenClawConfig,
   WizardPrompter,
@@ -137,20 +138,16 @@ const dmPolicy: ChannelOnboardingDmPolicy = {
 function updateDingTalkConfig(
   cfg: OpenClawConfig,
   accountId: string,
-  updates: { clientId?: string; clientSecret?: string; enabled?: boolean },
+  updates: Pick<DingTalkAccountConfig, "clientId" | "clientSecret" | "enabled">,
 ): OpenClawConfig {
   const isDefault = accountId === DEFAULT_ACCOUNT_ID;
-  const next = { ...cfg } as OpenClawConfig;
-  const dingtalk = { ...next.channels?.dingtalk } as Record<string, unknown>;
-  const accounts = dingtalk.accounts
-    ? { ...(dingtalk.accounts as Record<string, unknown>) }
-    : undefined;
+  const dingtalk = cfg.channels?.dingtalk;
 
-  if (isDefault && !accounts) {
+  if (isDefault && !dingtalk?.accounts) {
     return {
-      ...next,
+      ...cfg,
       channels: {
-        ...next.channels,
+        ...cfg.channels,
         dingtalk: {
           ...dingtalk,
           ...updates,
@@ -160,21 +157,22 @@ function updateDingTalkConfig(
     };
   }
 
-  const resolvedAccounts = accounts ?? {};
-  const existing = (resolvedAccounts[accountId] as Record<string, unknown>) ?? {};
-  resolvedAccounts[accountId] = {
-    ...existing,
+  const accounts: Record<string, DingTalkAccountConfig> = {
+    ...(dingtalk?.accounts ?? {}),
+  };
+  accounts[accountId] = {
+    ...accounts[accountId],
     ...updates,
     enabled: updates.enabled ?? true,
   };
 
   return {
-    ...next,
+    ...cfg,
     channels: {
-      ...next.channels,
+      ...cfg.channels,
       dingtalk: {
         ...dingtalk,
-        accounts: resolvedAccounts,
+        accounts,
       },
     },
   };

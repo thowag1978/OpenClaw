@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import lockfile from "proper-lockfile";
 import { resolveOAuthDir, resolveStateDir } from "../config/paths.js";
+import { withFileLock } from "../infra/file-lock.js";
 
 const STORE_LOCK_OPTIONS = {
   retries: {
@@ -91,19 +91,7 @@ async function ensureStoreFile(filePath: string): Promise<void> {
 
 async function withStoreLock<T>(filePath: string, fn: () => Promise<T>): Promise<T> {
   await ensureStoreFile(filePath);
-  let release: (() => Promise<void>) | undefined;
-  try {
-    release = await lockfile.lock(filePath, STORE_LOCK_OPTIONS);
-    return await fn();
-  } finally {
-    if (release) {
-      try {
-        await release();
-      } catch {
-        // ignore unlock errors
-      }
-    }
-  }
+  return await withFileLock(filePath, STORE_LOCK_OPTIONS, fn);
 }
 
 function normalizeUserId(value: string | number): string {

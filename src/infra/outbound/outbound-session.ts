@@ -805,7 +805,7 @@ function resolveDingTalkSession(
     isGroup = true;
   }
 
-  const peer: RoutePeer = { kind: isGroup ? "group" : "dm", id: trimmed };
+  const peer: RoutePeer = { kind: isGroup ? "group" : "direct", id: trimmed };
   const baseSessionKey = buildBaseSessionKey({
     cfg: params.cfg,
     agentId: params.agentId,

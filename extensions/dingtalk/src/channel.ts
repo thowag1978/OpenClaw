@@ -74,7 +74,11 @@ export const dingtalkPlugin: ChannelPlugin<ResolvedDingTalkAccount> = {
     idLabel: "dingTalkUserId",
     normalizeAllowEntry,
     notifyApproval: async ({ cfg, id }) => {
-      await dingtalkOutbound.sendText({ cfg, to: id, text: PAIRING_APPROVED_MESSAGE });
+      const sendText = dingtalkOutbound.sendText;
+      if (!sendText) {
+        throw new Error("DingTalk outbound text delivery is unavailable");
+      }
+      await sendText({ cfg, to: id, text: PAIRING_APPROVED_MESSAGE });
     },
   },
   capabilities: {
