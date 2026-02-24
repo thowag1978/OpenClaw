@@ -5,6 +5,8 @@ import type { ChannelId, ChannelThreadingToolContext } from "../../channels/plug
 import { normalizeAnyChannelId, normalizeChannelId } from "../../channels/registry.js";
 import type { OpenClawConfig } from "../../config/config.js";
 import { resolveAgentIdFromSessionKey } from "../../config/sessions.js";
+import type { SessionEntry } from "../../config/sessions/types.js";
+import { isInternalMessageChannel, normalizeMessageChannel } from "../../utils/message-channel.js";
 import { isReasoningTagProvider } from "../../utils/provider-utils.js";
 import { estimateUsageCost, formatTokenCount, formatUsd } from "../../utils/usage-format.js";
 import type { TemplateContext } from "../templating.js";
@@ -191,12 +193,13 @@ export function buildEmbeddedContextFromTemplate(params: {
   run: FollowupRun["run"];
   sessionCtx: TemplateContext;
   hasRepliedRef: { value: boolean } | undefined;
+  sessionEntry?: SessionEntry;
 }) {
   return {
     sessionId: params.run.sessionId,
     sessionKey: params.run.sessionKey,
     agentId: params.run.agentId,
-    messageProvider: params.sessionCtx.Provider?.trim().toLowerCase() || undefined,
+    messageProvider: resolveStableMessageChannel(params.sessionCtx, params.sessionEntry),
     agentAccountId: params.sessionCtx.AccountId,
     messageTo: params.sessionCtx.OriginatingTo ?? params.sessionCtx.To,
     messageThreadId: params.sessionCtx.MessageThreadId ?? undefined,
@@ -207,6 +210,39 @@ export function buildEmbeddedContextFromTemplate(params: {
       hasRepliedRef: params.hasRepliedRef,
     }),
   };
+}
+
+/**
+ * Resolve a stable message channel for system prompt construction.
+ * Prefers: OriginatingChannel > session lastChannel > per-turn Provider.
+ *
+ * This prevents prompt cache invalidation when internal turn types
+ * (heartbeat, cron-event) temporarily override sessionCtx.Provider
+ * with non-channel values, causing the system prompt to differ and
+ * breaking Anthropic's prefix-based cache matching.
+ */
+function resolveStableMessageChannel(
+  sessionCtx: TemplateContext,
+  sessionEntry?: SessionEntry,
+): string | undefined {
+  // 1. Explicit originating channel (set by reply routing)
+  const originating = sessionCtx.OriginatingChannel;
+  if (originating && typeof originating === "string") {
+    const normalized = normalizeMessageChannel(originating);
+    if (normalized && !isInternalMessageChannel(normalized)) {
+      return normalized;
+    }
+  }
+  // 2. Session's last known real channel (survives heartbeat/cron turns)
+  const lastChannel = sessionEntry?.lastChannel;
+  if (lastChannel && typeof lastChannel === "string") {
+    const normalized = normalizeMessageChannel(lastChannel);
+    if (normalized && !isInternalMessageChannel(normalized)) {
+      return normalized;
+    }
+  }
+  // 3. Fallback to per-turn provider (existing behavior for new sessions)
+  return sessionCtx.Provider?.trim().toLowerCase() || undefined;
 }
 
 export function buildTemplateSenderContext(sessionCtx: TemplateContext) {
@@ -232,6 +268,7 @@ export function buildEmbeddedRunContexts(params: {
   sessionCtx: TemplateContext;
   hasRepliedRef: { value: boolean } | undefined;
   provider: string;
+  sessionEntry?: SessionEntry;
 }) {
   return {
     authProfile: resolveRunAuthProfile(params.run, params.provider),
@@ -239,6 +276,7 @@ export function buildEmbeddedRunContexts(params: {
       run: params.run,
       sessionCtx: params.sessionCtx,
       hasRepliedRef: params.hasRepliedRef,
+      sessionEntry: params.sessionEntry,
     }),
     senderContext: buildTemplateSenderContext(params.sessionCtx),
   };
