@@ -20,6 +20,7 @@ import { findDuplicateAgentDirs, formatDuplicateAgentDirError } from "./agent-di
 import { applyAgentDefaults, applyModelDefaults, applySessionDefaults } from "./defaults.js";
 import { findLegacyConfigIssues } from "./legacy.js";
 import type { OpenClawConfig, ConfigValidationIssue } from "./types.js";
+import { warnUnsafeNumericIds } from "./validation-numeric-ids.js";
 import { OpenClawSchema } from "./zod-schema.js";
 
 function isWorkspaceAvatarPath(value: string, workspaceDir: string): boolean {
@@ -256,6 +257,9 @@ function validateConfigObjectWithPluginsBase(
       }
     }
   }
+
+  // Warn about numeric IDs that lose precision after JSON.parse (e.g. Discord snowflakes).
+  warnings.push(...warnUnsafeNumericIds(raw));
 
   const heartbeatChannelIds = new Set<string>();
   for (const channelId of CHANNEL_IDS) {
