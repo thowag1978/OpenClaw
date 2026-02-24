@@ -328,7 +328,7 @@ describe("gateway server models + voicewake", () => {
     );
   });
 
-  test("models.list falls back to full catalog when allowlist has no catalog match", async () => {
+  test("models.list returns empty list when allowlist models are not in catalog", async () => {
     await withModelsConfig(
       {
         agents: {
@@ -345,7 +345,10 @@ describe("gateway server models + voicewake", () => {
         const res = await listModels();
 
         expect(res.ok).toBe(true);
-        expect(res.payload?.models).toEqual(expectedSortedCatalog());
+        // When an allowlist is configured, only allowlisted models should
+        // appear — never the full catalog.  If none of the allowlisted
+        // models exist in the catalog the result is an empty array.
+        expect(res.payload?.models).toEqual([]);
       },
     );
   });
