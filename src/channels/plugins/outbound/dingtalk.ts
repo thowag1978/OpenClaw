@@ -1,7 +1,7 @@
-import type { ChannelOutboundAdapter } from "../types.js";
 import { chunkMarkdownText } from "../../../auto-reply/chunk.js";
 import { resolveDingTalkAccount } from "../../../dingtalk/accounts.js";
 import { parseDingTalkTarget } from "../../../dingtalk/targets.js";
+import type { ChannelOutboundAdapter } from "../types.js";
 
 export const dingtalkOutbound: ChannelOutboundAdapter = {
   deliveryMode: "direct",

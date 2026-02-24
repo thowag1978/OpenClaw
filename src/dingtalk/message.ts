@@ -1,8 +1,8 @@
-import type { OpenClawConfig } from "../config/config.js";
 import { resolveSessionAgentId } from "../agents/agent-scope.js";
 import { dispatchReplyWithBufferedBlockDispatcher } from "../auto-reply/reply/provider-dispatcher.js";
 import { createReplyPrefixOptions } from "../channels/reply-prefix.js";
 import { recordInboundSession } from "../channels/session.js";
+import type { OpenClawConfig } from "../config/config.js";
 import { resolveStorePath } from "../config/sessions.js";
 import { logVerbose } from "../globals.js";
 import { getChildLogger } from "../logging.js";

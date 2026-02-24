@@ -1,7 +1,7 @@
 import type { OpenClawConfig } from "../config/config.js";
-import type { RuntimeEnv } from "../runtime.js";
 import { loadConfig } from "../config/config.js";
 import { getChildLogger } from "../logging.js";
+import type { RuntimeEnv } from "../runtime.js";
 import { resolveDingTalkAccount } from "./accounts.js";
 import { resolveDingTalkConfig } from "./config.js";
 import { loadDingTalkStreamModule } from "./deps.js";
