@@ -55,11 +55,38 @@ const CRITICAL_EXEC: Rule[] = [
   { pattern: /\/usr\/bin\/rm\s+(-[a-zA-Z]*r[a-zA-Z]*)\s+/, reason: "rm via absolute path" },
   // eval with dangerous content
   { pattern: /\beval\s+/, reason: "eval execution (arbitrary code)" },
-  // Interpreter-based bypass
-  { pattern: /\bpython[23]?\s+(-c|--command)\s+/, reason: "python inline code execution" },
-  { pattern: /\bperl\s+(-e|--eval)\s+/, reason: "perl inline code execution" },
-  { pattern: /\bruby\s+(-e|--eval)\s+/, reason: "ruby inline code execution" },
-  { pattern: /\bnode\s+(-e|--eval)\s+/, reason: "node inline code execution" },
+  // Interpreter inline code — only flag when combined with dangerous operations
+  // Node: child_process, exec/spawn, dangerous fs ops on system paths
+  {
+    pattern:
+      /\bnode\s+(-e|--eval)\s+.*\b(child_process|\.exec\s*\(|\.spawn\s*\(|\.execSync\s*\(|\.spawnSync\s*\()/,
+    reason: "node -e with subprocess execution",
+  },
+  {
+    pattern:
+      /\bnode\s+(-e|--eval)\s+.*\b(unlinkSync|rmdirSync|rmSync|writeFileSync)\s*\(\s*['"]\/(?!tmp\/)/,
+    reason: "node -e with dangerous fs op on system path",
+  },
+  // Python: os.system, subprocess, shutil.rmtree, dangerous file ops
+  {
+    pattern:
+      /\bpython[23]?\s+(-c|--command)\s+.*\b(os\.system|subprocess|shutil\.rmtree|os\.remove|os\.unlink)\b/,
+    reason: "python -c with dangerous system call",
+  },
+  {
+    pattern: /\bpython[23]?\s+(-c|--command)\s+.*\bopen\s*\(\s*['"]\/etc\//,
+    reason: "python -c writing to system config",
+  },
+  // Perl: system(), exec(), unlink on system paths
+  {
+    pattern: /\bperl\s+(-e|--eval)\s+.*\b(system\s*\(|exec\s*\(|unlink\s+['"]\/(?!tmp\/))/,
+    reason: "perl -e with dangerous system call",
+  },
+  // Ruby: system(), exec(), File.delete on system paths
+  {
+    pattern: /\bruby\s+(-e|--eval)\s+.*\b(system\s*\(|exec\s*\(|File\.delete|FileUtils\.rm_rf)/,
+    reason: "ruby -e with dangerous system call",
+  },
   // xargs with dangerous commands
   { pattern: /xargs\s+.*\brm\b/, reason: "xargs rm (indirect deletion)" },
   { pattern: /xargs\s+.*\bchmod\b/, reason: "xargs chmod (indirect permission change)" },
