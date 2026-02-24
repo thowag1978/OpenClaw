@@ -618,6 +618,7 @@ const ERROR_PATTERNS = {
     "quota exceeded",
     "resource_exhausted",
     "usage limit",
+    "tpm limit",
     "tpm",
     "tokens per minute",
   ],
