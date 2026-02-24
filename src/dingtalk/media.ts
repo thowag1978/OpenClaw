@@ -605,6 +605,7 @@ export async function processVideoMarkers(
   for (const videoInfo of videoInfos) {
     const fileName = path.basename(videoInfo.path);
     let thumbnailPath = "";
+    let thumbnailTempDir = "";
     try {
       // 1. 提取元数据
       const metadata = await extractVideoMetadata(videoInfo.path, log);
@@ -617,7 +618,8 @@ export async function processVideoMarkers(
       }
 
       // 2. 生成封面
-      thumbnailPath = path.join(os.tmpdir(), `thumbnail_${Date.now()}.jpg`);
+      thumbnailTempDir = fs.mkdtempSync(path.join(os.tmpdir(), "openclaw-dingtalk-thumbnail-"));
+      thumbnailPath = path.join(thumbnailTempDir, "thumbnail.jpg");
       const thumbnail = await extractVideoThumbnail(videoInfo.path, thumbnailPath, log);
       if (!thumbnail) {
         log?.warn?.(`${logPrefix} 无法生成封面: ${videoInfo.path}`);
@@ -676,9 +678,9 @@ export async function processVideoMarkers(
       statusMessages.push(`⚠️ 视频处理异常: ${fileName}（${getErrorMessage(err)}）`);
     } finally {
       // 统一清理临时文件
-      if (thumbnailPath) {
+      if (thumbnailTempDir) {
         try {
-          fs.unlinkSync(thumbnailPath);
+          fs.rmSync(thumbnailTempDir, { recursive: true, force: true });
         } catch {
           // 文件可能不存在，忽略删除错误
         }

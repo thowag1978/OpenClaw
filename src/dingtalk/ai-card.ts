@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { getDingTalkAccessToken } from "./auth.js";
 import { loadDingTalkAxios } from "./deps.js";
 
@@ -87,7 +88,7 @@ export async function createAICardForTarget(
 
   try {
     const token = await getDingTalkAccessToken(config);
-    const cardInstanceId = `card_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    const cardInstanceId = `card_${Date.now()}_${randomUUID().slice(0, 8)}`;
 
     log?.info?.(`[DingTalk][AICard] 开始创建卡片: ${targetDesc}, outTrackId=${cardInstanceId}`);
 
@@ -184,7 +185,7 @@ export async function streamAICard(
   // 调用 streaming API 更新内容
   const body = {
     outTrackId: card.cardInstanceId,
-    guid: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    guid: randomUUID(),
     key: "msgContent",
     content,
     isFull: true, // 全量替换
