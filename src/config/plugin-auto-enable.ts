@@ -1,3 +1,4 @@
+import type { OpenClawConfig } from "./config.js";
 import { normalizeProviderId } from "../agents/model-selection.js";
 import {
   getChannelPluginCatalogEntry,
@@ -10,7 +11,6 @@ import {
 } from "../channels/registry.js";
 import { isRecord } from "../utils.js";
 import { hasAnyWhatsAppAuth } from "../web/accounts.js";
-import type { OpenClawConfig } from "./config.js";
 import { ensurePluginAllowlisted } from "./plugins-allowlist.js";
 
 type PluginEnableChange = {
@@ -309,6 +309,21 @@ function isProviderConfigured(cfg: OpenClawConfig, providerId: string): boolean 
   return false;
 }
 
+function resolveExternalPluginId(cfg: OpenClawConfig, channelKey: string): string | null {
+  const suffix = `-${channelKey}`;
+  const knownIds: string[] = [
+    ...Object.keys(cfg.plugins?.entries ?? {}),
+    ...Object.keys(cfg.plugins?.installs ?? {}),
+    ...(Array.isArray(cfg.plugins?.allow) ? cfg.plugins.allow : []),
+  ];
+  for (const id of knownIds) {
+    if (typeof id === "string" && id.endsWith(suffix)) {
+      return id;
+    }
+  }
+  return null;
+}
+
 function resolveConfiguredPlugins(
   cfg: OpenClawConfig,
   env: NodeJS.ProcessEnv,
@@ -321,7 +336,7 @@ function resolveConfiguredPlugins(
       if (key === "defaults" || key === "modelByChannel") {
         continue;
       }
-      channelIds.add(normalizeChatChannelId(key) ?? key);
+      channelIds.add(normalizeChatChannelId(key) ?? resolveExternalPluginId(cfg, key) ?? key);
     }
   }
   for (const channelId of channelIds) {
