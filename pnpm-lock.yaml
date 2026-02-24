@@ -248,6 +248,12 @@ importers:
         specifier: ^0.10.0
         version: 0.10.0
 
+  extensions/abacusai-auth:
+    devDependencies:
+      openclaw:
+        specifier: workspace:*
+        version: link:../..
+
   extensions/bluebubbles:
     devDependencies:
       openclaw:
@@ -443,6 +449,12 @@ importers:
       zod:
         specifier: ^4.3.6
         version: 4.3.6
+    devDependencies:
+      openclaw:
+        specifier: workspace:*
+        version: link:../..
+
+  extensions/notebooklm-sync:
     devDependencies:
       openclaw:
         specifier: workspace:*
